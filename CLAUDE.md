@@ -68,8 +68,16 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 - `docs/writing-style.md`: tóm tắt cách viết rút ra từ bài Q1 của thầy Huỳnh Thế Thiện (người hướng dẫn của Andrew), kèm bảng kiểm.
 - `docs/reference/`: bản xuất đầy đủ của hai tài liệu đã làm trước đó (tổng hợp Agentic AI trên ESWA/EAAI; học viết Q1 theo thầy Thiện).
 - `results/RESULTS_LOG.md`: sổ ghi kết quả thật.
-- `scripts/setup_colab.sh`: lệnh dựng môi trường (cần thử lại, chưa chạy).
+- `scripts/setup_colab.sh`: lệnh dựng môi trường (chưa chạy thử).
+- `gaama/`: mã GAAMA gốc (upstream commit 94b261c), sửa ở đây sau cờ cấu hình.
+- `notebooks/00_reproduce_gaama_locomo.ipynb`: notebook Colab tái lập GAAMA trên LoCoMo (Giai đoạn 0).
 
-## 7. Việc đầu tiên nên làm
+## 7. Nơi chạy và lưu (chốt 21/12/2026)
+
+- Máy của Andrew yếu (không GPU, RAM 7,6 GB): **mọi thí nghiệm chạy trên Google Colab**, đầu ra (đồ thị SQLite, kết quả thô, log) lưu ở Google Drive `MyDrive/gaama-tq/`.
+- Mã và tài liệu ở GitHub `https://github.com/hieultph/gaama-tq` (nhánh `main`). **Làm xong việc gì thì commit và push.**
+- Khoá trong Colab Secrets: `OPENAI_API_KEY`, tuỳ chọn `GH_TOKEN`.
+
+## 8. Việc đầu tiên nên làm
 
 Giai đoạn 0 trong `PLAN.md`: dựng môi trường, chạy lại GAAMA gốc trên LoCoMo với GPT-4o-mini, so với 79,1. Chưa viết code cải tiến cho tới khi tái lập được bản gốc (lệch không quá khoảng 1 điểm).

@@ -1,30 +1,36 @@
 #!/usr/bin/env bash
-# Dựng môi trường GAAMA trên Colab hoặc máy Linux. CHƯA CHẠY THỬ: kiểm tra từng bước.
-# Cách dùng: bash scripts/setup_colab.sh <url_fork_cua_ban>
+# Dựng môi trường GAAMA-TQ trên Colab (terminal) hoặc máy Linux.
+# Cách dùng: bash scripts/setup_colab.sh            (chạy từ gốc repo đã clone)
+# Notebook notebooks/00_reproduce_gaama_locomo.ipynb tự làm các bước này; script này cho ai muốn chạy tay.
 set -euo pipefail
 
-REPO_URL="${1:-https://github.com/swarna-kpaul/gaama.git}"
-WORKDIR="${WORKDIR:-$PWD/work}"
-mkdir -p "$WORKDIR"
-cd "$WORKDIR"
-
-if [ ! -d gaama ]; then
-  git clone "$REPO_URL" gaama
-fi
-cd gaama
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 python3 --version   # cần >= 3.10
-pip install -e ".[dev]"
+python3 -m pip install -q -e "./gaama[dev]"
+
+python3 - <<'PY'
+import sqlite3, sqlite_vec
+c = sqlite3.connect(":memory:"); c.enable_load_extension(True); sqlite_vec.load(c)
+print("sqlite-vec", c.execute("select vec_version()").fetchone()[0])
+PY
 
 if [ -z "${OPENAI_API_KEY:-}" ]; then
   echo "Chưa có OPENAI_API_KEY. Trên Colab: đặt trong Secrets rồi export trước khi chạy." >&2
 fi
 
-# Kiểm tra offline
-pytest -q || echo "Có test lỗi, xem lại trước khi chạy đánh giá."
+# Test offline (không gọi API)
+(cd gaama && python3 -m pytest -q) || echo "Có test lỗi, xem lại trước khi chạy đánh giá."
 
+# Tái lập LoCoMo bằng tay (từ thư mục gaama/). Mặc định --source-db của run_pass1_only.py
+# trỏ tới evals/locomo_sdk/... không có trong repo, nên phải truyền đường dẫn DB vừa dựng:
+#   python evals/locomo/run_create_ltm.py --llm-model gpt-4o-mini
+#   python evals/locomo/run_pass1_only.py --ppr 0.1 --belief on --workers 10 \
+#       --source-db evals/locomo/data/ltm/locomo_memory.sqlite --out <thư mục kết quả>
+#
 # Tuỳ chọn: phục vụ Qwen3-8B bằng vLLM (cần GPU L4 hoặc A100)
-# pip install vllm
-# python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3-8B --port 8000 &
-# Sau đó trỏ adapter OpenAI của GAAMA sang http://localhost:8000/v1 (kiểm tra adapters/openai_llm.py có nhận base_url không)
+#   pip install vllm
+#   python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3-8B --port 8000 &
+#   LLMSettings nhận base_url, trỏ sang http://localhost:8000/v1
 
-echo "Xong. Bước tiếp: python evals/locomo/run_create_ltm.py (nhớ truyền model gpt-4o-mini)."
+echo "Xong."
