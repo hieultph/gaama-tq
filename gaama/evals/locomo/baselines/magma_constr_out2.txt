@@ -1,0 +1,61 @@
+WARNING:root:bert_score not available, BERTScore metrics disabled
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 5682.22it/s]
+
+Sample 0:
+  Total QAs: 199
+  QAs with image evidence: 196
+
+Sample 1:
+  Total QAs: 105
+  QAs with image evidence: 101
+
+Sample 2:
+  Total QAs: 193
+  QAs with image evidence: 193
+
+Sample 3:
+  Total QAs: 260
+  QAs with image evidence: 257
+
+Sample 4:
+  Total QAs: 242
+  QAs with image evidence: 241
+
+Sample 5:
+  Total QAs: 158
+  QAs with image evidence: 156
+
+Sample 6:
+  Total QAs: 190
+  QAs with image evidence: 186
+
+Sample 7:
+  Total QAs: 239
+  QAs with image evidence: 236
+
+Sample 8:
+  Total QAs: 196
+  QAs with image evidence: 191
+
+Sample 9:
+  Total QAs: 204
+  QAs with image evidence: 197
+
+Overall Statistics:
+Total QAs: 1986
+Total QAs with image evidence: 1954
+Average QAs per sample: 198.60
+Min QAs in a sample: 105
+Max QAs in a sample: 260
+Building memory:   0%|          | 0/35 [00:00<?, ?it/s]Building memory:   3%|▎         | 1/35 [00:04<02:19,  4.10s/it]Building memory:   3%|▎         | 1/35 [00:04<02:19,  4.10s/it, Events=1, Episodes=0]Building memory:   6%|▌         | 2/35 [00:08<02:13,  4.05s/it, Events=1, Episodes=0]Building memory:   6%|▌         | 2/35 [00:08<02:13,  4.05s/it, Events=2, Episodes=0]Building memory:   9%|▊         | 3/35 [00:13<02:25,  4.53s/it, Events=2, Episodes=0]Building memory:   9%|▊         | 3/35 [00:13<02:25,  4.53s/it, Events=3, Episodes=0]Building memory:  11%|█▏        | 4/35 [00:17<02:14,  4.35s/it, Events=3, Episodes=0]Building memory:  11%|█▏        | 4/35 [00:17<02:14,  4.35s/it, Events=4, Episodes=0]Building memory:  14%|█▍        | 5/35 [00:20<02:02,  4.07s/it, Events=4, Episodes=0]Building memory:  14%|█▍        | 5/35 [00:20<02:02,  4.07s/it, Events=5, Episodes=0]Building memory:  17%|█▋        | 6/35 [00:27<02:23,  4.96s/it, Events=5, Episodes=0]Building memory:  17%|█▋        | 6/35 [00:27<02:23,  4.96s/it, Events=6, Episodes=0]Building memory:  20%|██        | 7/35 [00:32<02:15,  4.85s/it, Events=6, Episodes=0]Building memory:  20%|██        | 7/35 [00:32<02:15,  4.85s/it, Events=7, Episodes=0]Building memory:  23%|██▎       | 8/35 [00:36<02:06,  4.67s/it, Events=7, Episodes=0]Building memory:  23%|██▎       | 8/35 [00:36<02:06,  4.67s/it, Events=8, Episodes=0]Building memory:  26%|██▌       | 9/35 [00:41<02:04,  4.79s/it, Events=8, Episodes=0]Building memory:  26%|██▌       | 9/35 [00:41<02:04,  4.79s/it, Events=9, Episodes=0]Building memory:  29%|██▊       | 10/35 [00:46<02:03,  4.96s/it, Events=9, Episodes=0]Building memory:  29%|██▊       | 10/35 [00:46<02:03,  4.96s/it, Events=10, Episodes=0]Building memory:  31%|███▏      | 11/35 [00:50<01:50,  4.60s/it, Events=10, Episodes=0]Building memory:  31%|███▏      | 11/35 [00:50<01:50,  4.60s/it, Events=11, Episodes=0]Building memory:  34%|███▍      | 12/35 [00:55<01:48,  4.72s/it, Events=11, Episodes=0]Building memory:  34%|███▍      | 12/35 [00:55<01:48,  4.72s/it, Events=12, Episodes=0]Building memory:  37%|███▋      | 13/35 [00:59<01:39,  4.52s/it, Events=12, Episodes=0]Building memory:  37%|███▋      | 13/35 [00:59<01:39,  4.52s/it, Events=13, Episodes=0]Building memory:  40%|████      | 14/35 [01:03<01:30,  4.31s/it, Events=13, Episodes=0]Building memory:  40%|████      | 14/35 [01:03<01:30,  4.31s/it, Events=14, Episodes=0]Building memory:  43%|████▎     | 15/35 [01:07<01:24,  4.25s/it, Events=14, Episodes=0]Building memory:  43%|████▎     | 15/35 [01:07<01:24,  4.25s/it, Events=15, Episodes=0]Building memory:  46%|████▌     | 16/35 [01:13<01:27,  4.59s/it, Events=15, Episodes=0]Building memory:  46%|████▌     | 16/35 [01:13<01:27,  4.59s/it, Events=16, Episodes=0]Building memory:  49%|████▊     | 17/35 [01:17<01:19,  4.41s/it, Events=16, Episodes=0]Building memory:  49%|████▊     | 17/35 [01:17<01:19,  4.41s/it, Events=17, Episodes=0]Building memory:  51%|█████▏    | 18/35 [01:20<01:11,  4.19s/it, Events=17, Episodes=0]Building memory:  51%|█████▏    | 18/35 [01:20<01:11,  4.19s/it, Events=18, Episodes=0]Building memory:  54%|█████▍    | 19/35 [01:25<01:08,  4.27s/it, Events=18, Episodes=0]Building memory:  54%|█████▍    | 19/35 [01:25<01:08,  4.27s/it, Events=19, Episodes=0]Building memory:  57%|█████▋    | 20/35 [01:30<01:07,  4.47s/it, Events=19, Episodes=0]Building memory:  57%|█████▋    | 20/35 [01:30<01:07,  4.47s/it, Events=20, Episodes=0]Building memory:  60%|██████    | 21/35 [01:36<01:12,  5.16s/it, Events=20, Episodes=0]Building memory:  60%|██████    | 21/35 [01:36<01:12,  5.16s/it, Events=21, Episodes=0]Building memory:  63%|██████▎   | 22/35 [01:40<01:01,  4.74s/it, Events=21, Episodes=0]Building memory:  63%|██████▎   | 22/35 [01:40<01:01,  4.74s/it, Events=22, Episodes=0]Building memory:  66%|██████▌   | 23/35 [01:46<01:01,  5.09s/it, Events=22, Episodes=0]Building memory:  66%|██████▌   | 23/35 [01:46<01:01,  5.09s/it, Events=23, Episodes=0]Building memory:  69%|██████▊   | 24/35 [01:51<00:54,  4.93s/it, Events=23, Episodes=0]Building memory:  69%|██████▊   | 24/35 [01:51<00:54,  4.93s/it, Events=24, Episodes=0]Building memory:  71%|███████▏  | 25/35 [01:55<00:46,  4.67s/it, Events=24, Episodes=0]Building memory:  71%|███████▏  | 25/35 [01:55<00:46,  4.67s/it, Events=25, Episodes=0]Building memory:  74%|███████▍  | 26/35 [02:01<00:47,  5.31s/it, Events=25, Episodes=0]Building memory:  74%|███████▍  | 26/35 [02:01<00:47,  5.31s/it, Events=26, Episodes=0]Building memory:  77%|███████▋  | 27/35 [02:06<00:41,  5.19s/it, Events=26, Episodes=0]Building memory:  77%|███████▋  | 27/35 [02:06<00:41,  5.19s/it, Events=27, Episodes=0]Building memory:  80%|████████  | 28/35 [02:11<00:35,  5.12s/it, Events=27, Episodes=0]Building memory:  80%|████████  | 28/35 [02:11<00:35,  5.12s/it, Events=28, Episodes=0]Building memory:  83%|████████▎ | 29/35 [02:15<00:28,  4.81s/it, Events=28, Episodes=0]Building memory:  83%|████████▎ | 29/35 [02:15<00:28,  4.81s/it, Events=29, Episodes=0]Building memory:  86%|████████▌ | 30/35 [02:20<00:24,  4.89s/it, Events=29, Episodes=0]Building memory:  86%|████████▌ | 30/35 [02:20<00:24,  4.89s/it, Events=30, Episodes=0]WARNING:memory.memory_builder:Failed to extract event info after 3 attempts: Expecting value: line 2 column 51 (char 52)
+Building memory:  89%|████████▊ | 31/35 [02:31<00:26,  6.52s/it, Events=30, Episodes=0]Building memory:  89%|████████▊ | 31/35 [02:31<00:26,  6.52s/it, Events=31, Episodes=0]Building memory:  91%|█████████▏| 32/35 [02:35<00:17,  5.80s/it, Events=31, Episodes=0]Building memory:  91%|█████████▏| 32/35 [02:35<00:17,  5.80s/it, Events=32, Episodes=0]Building memory:  94%|█████████▍| 33/35 [02:40<00:11,  5.66s/it, Events=32, Episodes=0]Building memory:  94%|█████████▍| 33/35 [02:40<00:11,  5.66s/it, Events=33, Episodes=0]Building memory:  97%|█████████▋| 34/35 [02:45<00:05,  5.43s/it, Events=33, Episodes=0]Building memory:  97%|█████████▋| 34/35 [02:45<00:05,  5.43s/it, Events=34, Episodes=0]Building memory: 100%|██████████| 35/35 [02:50<00:00,  5.26s/it, Events=34, Episodes=0]Building memory: 100%|██████████| 35/35 [02:50<00:00,  5.26s/it, Events=35, Episodes=0]Building memory: 100%|██████████| 35/35 [02:50<00:00,  4.87s/it, Events=35, Episodes=0]
+
+=== MAGMA construction — MEASURED on first 2 sessions of conv-26 ===
+turns built=35  (full conv turns=419, scale x11.97)
+MEASURED: LLM calls=72 input_tok=19511 output_tok=7225 embed_tok=2132 wall=173s cost=$0.0073
+per-turn: calls=2.06 in_tok=557 out_tok=206
+
+=== EXTRAPOLATED to full conv-26 (419 turns) ===
+~LLM calls=862  ~input_tok=233575  ~output_tok=86494  ~embed_tok=25523  ~cost=$0.0874

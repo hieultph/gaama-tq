@@ -1,0 +1,12 @@
+# Normalize line endings so diffs stay clean across platforms.
+* text=auto eol=lf
+
+# Shell scripts must keep LF even on Windows checkouts.
+*.sh text eol=lf
+
+# Binary / data: never touch.
+*.sqlite binary
+*.sqlite3 binary
+*.png binary
+*.pdf binary
+*.gz binary

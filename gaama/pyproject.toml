@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gaama"
+version = "1.0.0"
+description = "Graph Augmented Associative Memory for Agents: concept-centric knowledge graph + edge-type-aware Personalized PageRank retrieval"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = ["memory", "knowledge-graph", "personalized-pagerank", "llm-agents", "retrieval"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# The core package depends only on the standard library plus a vector-search
+# extension and an OpenAI-compatible client. Everything else is eval tooling.
+dependencies = [
+    "openai>=1.0.0",
+    "sqlite-vec>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+]
+# Baseline systems compared against in the paper. Each pulls a large and
+# conflicting dependency tree, so install only the one you need, ideally in a
+# separate virtual environment.
+baselines = [
+    "mem0ai",
+    "chromadb",
+]
+
+# Flat layout: this repository root *is* the `gaama` package (it holds
+# __init__.py), so map the package name onto ".". `evals/`, `archive/` and
+# `tests/` are deliberately not packaged.
+[tool.setuptools]
+packages = [
+    "gaama",
+    "gaama.adapters",
+    "gaama.api",
+    "gaama.config",
+    "gaama.core",
+    "gaama.infra",
+    "gaama.prompts",
+    "gaama.services",
+]
+
+[tool.setuptools.package-dir]
+gaama = "."
+
+[tool.setuptools.package-data]
+"gaama.prompts" = ["*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning:gaama.*",
+]

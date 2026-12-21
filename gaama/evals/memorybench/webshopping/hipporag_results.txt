@@ -1,0 +1,20 @@
+======================================================================
+REWARD SUMMARY — webshopping (HippoRAG)
+======================================================================
+  Overall: n=900  avg_reward=0.6542
+  Step 0 (no memory):   n=150  avg=0.7807
+  Step 1+ (memory):     n=750  avg=0.6289
+  By domain:
+    baking: n=180  avg=0.6349
+    beauty: n=180  avg=0.7572
+    electronics: n=180  avg=0.5701
+    grocery: n=180  avg=0.6692
+    home: n=180  avg=0.6397
+  By step:
+    step_0: n=150  avg=0.7807
+    step_1: n=150  avg=0.6201
+    step_2: n=150  avg=0.6621
+    step_3: n=150  avg=0.6243
+    step_4: n=150  avg=0.6593
+    step_5: n=150  avg=0.5789
+======================================================================

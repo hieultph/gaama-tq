@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use GAAMA in your research, please cite it as below."
+title: "GAAMA: Graph Augmented Associative Memory for Agents"
+abstract: >-
+  A long-term memory system for conversational agents that builds a
+  concept-centric typed knowledge graph from conversation sessions and
+  retrieves from it with edge-type-aware Personalized PageRank combined with
+  semantic similarity. Includes GRAFT, an offline repair pass that memoizes
+  answers to questions retrieval could not serve.
+type: software
+license: MIT
+version: 1.0.0
+repository-code: "https://github.com/nagarro/gaama"
+keywords:
+  - agent memory
+  - knowledge graph
+  - personalized pagerank
+  - retrieval augmented generation
+authors:
+  - family-names: Paul
+    given-names: "Swarna Kamal"
+    affiliation: Nagarro
+    email: swarna.paul@nagarro.com
+  - family-names: Sharma
+    given-names: Shubhendu
+    affiliation: Nagarro
+    email: shubhendu.sharma@nagarro.com
+  - family-names: Sareen
+    given-names: Nitin
+    affiliation: Nagarro
+    email: nitin.sareen@nagarro.com

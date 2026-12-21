@@ -1,0 +1,61 @@
+WARNING:root:bert_score not available, BERTScore metrics disabled
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 5976.69it/s]
+
+Sample 0:
+  Total QAs: 199
+  QAs with image evidence: 196
+
+Sample 1:
+  Total QAs: 105
+  QAs with image evidence: 101
+
+Sample 2:
+  Total QAs: 193
+  QAs with image evidence: 193
+
+Sample 3:
+  Total QAs: 260
+  QAs with image evidence: 257
+
+Sample 4:
+  Total QAs: 242
+  QAs with image evidence: 241
+
+Sample 5:
+  Total QAs: 158
+  QAs with image evidence: 156
+
+Sample 6:
+  Total QAs: 190
+  QAs with image evidence: 186
+
+Sample 7:
+  Total QAs: 239
+  QAs with image evidence: 236
+
+Sample 8:
+  Total QAs: 196
+  QAs with image evidence: 191
+
+Sample 9:
+  Total QAs: 204
+  QAs with image evidence: 197
+
+Overall Statistics:
+Total QAs: 1986
+Total QAs with image evidence: 1954
+Average QAs per sample: 198.60
+Min QAs in a sample: 105
+Max QAs in a sample: 260
+loaded MAGMA cache for conv-26 in 1.5s
+warmup query...
+warmup done
+  q1/10 176274ms
+  q2/10 176279ms
+  q3/10 175902ms
+  q4/10 173890ms
+  q5/10 58145ms
+  q6/10 173496ms
+  q7/10 174562ms

@@ -1,0 +1,33 @@
+# Secrets
+.env
+*.key
+
+# Python / envs
+.venv/
+**/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Memory graphs and generated eval data (kept on Google Drive, not in git)
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+**/blobs/
+gaama/evals/**/data/
+
+# Large raw outputs: keep only small summaries in results/raw if needed
+results/raw/**
+!results/raw/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
