@@ -48,6 +48,7 @@ from config import (  # noqa: E402
     PPR_BUDGET, PPR_WEIGHT, PPR_SIM_WEIGHT, PPR_EXPANSION_DEPTH,
     MAX_MEMORY_WORDS, LLM_MODEL, EVAL_MODEL, EMBEDDING_MODEL, MAX_WORKERS,
     CATEGORY_NAMES, DATA_PATH, SAMPLE_IDS,
+    LLM_PROVIDER, EMBEDDING_PROVIDER,
 )
 
 # Library progress (graph construction, retries) is emitted via logging.
@@ -190,11 +191,11 @@ def _make_sdk(data_dir: Path):
             blob_root=data_dir / "blobs",
         ),
         llm=LLMSettings(
-            provider="openai", model=LLM_MODEL,
-            api_key_env="OPENAI_API_KEY", max_tokens=16000,
+            provider=LLM_PROVIDER, model=LLM_MODEL,
+            api_key_env=None, max_tokens=16000,  # provider default key env
         ),
         embedding=EmbeddingSettings(
-            model=EMBEDDING_MODEL, api_key_env="OPENAI_API_KEY",
+            model=EMBEDDING_MODEL, provider=EMBEDDING_PROVIDER, api_key_env=None,
         ),
     )
     return create_default_sdk(settings, agent_id=AGENT_ID)

@@ -16,7 +16,7 @@ print("sqlite-vec", c.execute("select vec_version()").fetchone()[0])
 PY
 
 if [ -z "${OPENAI_API_KEY:-}" ]; then
-  echo "Chưa có OPENAI_API_KEY. Trên Colab: đặt trong Secrets rồi export trước khi chạy." >&2
+  echo "Chưa có OPENAI_API_KEY (bỏ qua nếu dùng OpenRouter với OPENROUTER_API_KEY)." >&2
 fi
 
 # Test offline (không gọi API)
@@ -32,5 +32,7 @@ fi
 #   pip install vllm
 #   python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3-8B --port 8000 &
 #   LLMSettings nhận base_url, trỏ sang http://localhost:8000/v1
+#
+# Nhà cung cấp: export GAAMA_LLM_PROVIDER=openrouter (cần OPENROUTER_API_KEY); không đặt = OpenAI trực tiếp.
 
 echo "Xong."

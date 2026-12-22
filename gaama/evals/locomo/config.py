@@ -3,6 +3,7 @@ Default configurations for LoCoMo evaluation.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -47,6 +48,10 @@ MAX_MEMORY_WORDS = 1000
 LLM_MODEL = "gpt-4o-mini"
 EVAL_MODEL = "gpt-4o-mini"
 EMBEDDING_MODEL = "text-embedding-3-small"
+# GAAMA-TQ: provider switch. Unset = direct OpenAI, exactly as upstream.
+# "openrouter" sends the same models as openai/<model> with OPENROUTER_API_KEY.
+LLM_PROVIDER = os.environ.get("GAAMA_LLM_PROVIDER", "openai")
+EMBEDDING_PROVIDER = os.environ.get("GAAMA_EMBEDDING_PROVIDER", LLM_PROVIDER)
 MAX_TOKENS_PER_CHUNK = 500
 MAX_WORKERS = 20
 

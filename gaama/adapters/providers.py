@@ -133,6 +133,23 @@ def namespace_model(spec: ProviderSpec, model: str) -> str:
     return f"{spec.model_namespace}/{model}"
 
 
+def request_extra_body(spec: ProviderSpec) -> Optional[dict]:
+    """Extra JSON body for a request, or None.
+
+    GAAMA-TQ: on OpenRouter, pin the upstream so ``openai/gpt-4o-mini`` is served
+    by OpenAI itself (not another host of the same model), for comparability with
+    the paper's direct-OpenAI numbers. ``GAAMA_OPENROUTER_PROVIDER`` names the
+    upstream (default ``openai``); set it to an empty string to let OpenRouter route.
+    Other providers are untouched.
+    """
+    if spec.name != "openrouter":
+        return None
+    upstream = os.environ.get("GAAMA_OPENROUTER_PROVIDER", "openai").strip()
+    if not upstream:
+        return None
+    return {"provider": {"order": [upstream], "allow_fallbacks": False}}
+
+
 def _lookup_key(env_names: Sequence[str]) -> Tuple[Optional[str], Optional[str]]:
     for name in env_names:
         value = os.environ.get(name)

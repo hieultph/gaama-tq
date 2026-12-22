@@ -39,6 +39,7 @@ from gaama.services.interfaces import CreateOptions  # noqa: E402
 sys.path.insert(0, str(_FILE_DIR))
 from config import (  # noqa: E402
     SAMPLE_IDS, LLM_MODEL, EMBEDDING_MODEL, MAX_TOKENS_PER_CHUNK,
+    LLM_PROVIDER, EMBEDDING_PROVIDER,
 )
 
 # Library progress (graph construction, retries) is emitted via logging.
@@ -75,14 +76,15 @@ def _make_sdk(
             blob_root=data_dir / "blobs",
         ),
         llm=LLMSettings(
-            provider="openai",
+            provider=LLM_PROVIDER,
             model=llm_model,
-            api_key_env="OPENAI_API_KEY",
+            api_key_env=None,  # provider default: OPENAI_API_KEY / OPENROUTER_API_KEY
             max_tokens=16000,
         ),
         embedding=EmbeddingSettings(
             model=EMBEDDING_MODEL,
-            api_key_env="OPENAI_API_KEY",
+            provider=EMBEDDING_PROVIDER,
+            api_key_env=None,
         ),
     )
     return create_default_sdk(settings, agent_id=AGENT_ID)

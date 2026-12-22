@@ -12,7 +12,7 @@ import threading
 from copy import deepcopy
 from typing import Optional
 
-from gaama.adapters.providers import ResolvedProvider, resolve_provider
+from gaama.adapters.providers import ResolvedProvider, request_extra_body, resolve_provider
 from gaama.config.settings import LLMSettings
 
 
@@ -86,6 +86,9 @@ class OpenAICompatibleLLMAdapter:
         )
         if temperature is not None:
             kwargs["temperature"] = temperature
+        extra_body = request_extra_body(self._resolve().spec)
+        if extra_body:
+            kwargs["extra_body"] = extra_body
         # Newer OpenAI models require max_completion_tokens; older ones accept it too.
         response = client.chat.completions.create(**kwargs)
         usage = getattr(response, "usage", None)

@@ -40,6 +40,7 @@ sys.path.insert(0, str(_LOC))
 from config import (  # noqa: E402
     PPR_BUDGET, PPR_SIM_WEIGHT, PPR_EXPANSION_DEPTH,
     MAX_MEMORY_WORDS, CATEGORY_NAMES, DATA_PATH, SAMPLE_IDS, LLM_MODEL, EVAL_MODEL,
+    LLM_PROVIDER, EMBEDDING_PROVIDER, EMBEDDING_MODEL,
 )
 from run_graft_react import _make_sdk, DB_NAME, AGENT_ID, USER_ID, DEFAULT_SOURCE_DB  # noqa: E402
 from locomo_eval import load_dataset, _trim_memory_pack, _compute_hypothesis_reward  # noqa: E402
@@ -164,7 +165,8 @@ def main() -> None:
     print(f"  budget:    {PPR_BUDGET.max_facts}F/{PPR_BUDGET.max_reflections}R/"
           f"{PPR_BUDGET.max_episodes}E  depth={PPR_EXPANSION_DEPTH}")
     print(f"  words:     {MAX_MEMORY_WORDS}   belief={args.belief}   semantic_only={args.semantic_only}")
-    print(f"  models:    answer {LLM_MODEL} / judge {EVAL_MODEL} (temp 0)")
+    print(f"  models:    answer {LLM_MODEL} / judge {EVAL_MODEL} (temp 0)  "
+          f"provider={LLM_PROVIDER} embed={EMBEDDING_MODEL}@{EMBEDDING_PROVIDER}")
     print(f"  samples:   {len(samples)}   max_q/conv={args.max_q}   workers={args.workers}")
     print("=" * 74, flush=True)
 
@@ -177,7 +179,7 @@ def main() -> None:
 
     sdk = _make_sdk(work_dir)
     llm = RetryingLLM(OpenAILLMAdapter(LLMSettings(
-        provider="openai", model=LLM_MODEL, api_key_env="OPENAI_API_KEY", max_tokens=16000)))
+        provider=LLM_PROVIDER, model=LLM_MODEL, api_key_env=None, max_tokens=16000)))
 
     dataset = load_dataset(DATA_PATH)
     items: List[Dict[str, Any]] = []
@@ -249,6 +251,11 @@ def main() -> None:
                        "episodes": PPR_BUDGET.max_episodes},
             "max_memory_words": MAX_MEMORY_WORDS, "belief": args.belief,
             "llm_model": LLM_MODEL, "eval_model": EVAL_MODEL, "temperature": 0,
+            "llm_provider": LLM_PROVIDER, "embedding_provider": EMBEDDING_PROVIDER,
+            "embedding_model": EMBEDDING_MODEL,
+            "openrouter_upstream": (os.environ.get("GAAMA_OPENROUTER_PROVIDER", "openai")
+                                    if "openrouter" in (LLM_PROVIDER, EMBEDDING_PROVIDER) else None),
+            "llm_usage": llm.usage_snapshot(),
             "source_db": str(args.source_db), "work_db": str(work_db),
             "db_counts": counts, "samples": samples,
             "max_questions_per_conv": args.max_q,

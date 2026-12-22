@@ -36,7 +36,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 5. **Mỗi cấu hình chạy 3 lần**, báo trung bình, độ lệch chuẩn, và kiểm định như GAAMA làm: bootstrap ghép cặp theo câu và kiểm định t ghép cặp theo 10 hội thoại LoCoMo.
 6. **Giữ bản gốc chạy lại được:** mọi thay đổi nằm sau cờ cấu hình (ví dụ `context_policy=fixed|adaptive`, `temporal=off|on`). Tắt cả hai cờ phải ra đúng GAAMA gốc.
 7. Các runner MemoryArena trong repo GAAMA có `cleanup()` xoá thư mục output mặc định: **luôn truyền `--output`**.
-8. Không commit khoá API. Dùng biến môi trường `OPENAI_API_KEY`.
+8. Không commit khoá API. Dùng biến môi trường `OPENROUTER_API_KEY` (hoặc `OPENAI_API_KEY`).
 
 ## 5. Số liệu bài gốc cần nhớ (LoCoMo-10, giám khảo GPT-4o-mini, fractional reward)
 
@@ -76,7 +76,8 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 
 - Máy của Andrew yếu (không GPU, RAM 7,6 GB): **mọi thí nghiệm chạy trên Google Colab**, đầu ra (đồ thị SQLite, kết quả thô, log) lưu ở Google Drive `MyDrive/gaama-tq/`.
 - Mã và tài liệu ở GitHub `https://github.com/hieultph/gaama-tq` (nhánh `main`). **Làm xong việc gì thì commit và push.**
-- Khoá trong Colab Secrets: `OPENAI_API_KEY`, tuỳ chọn `GH_TOKEN`.
+- **API qua OpenRouter (chốt 22/12/2026):** chat, giám khảo và nhúng đều đi qua OpenRouter với `openai/gpt-4o-mini` và `openai/text-embedding-3-small`, ghim nguồn phục vụ OpenAI. Không đổi mô hình nhúng khác. Khi báo kết quả và viết bài, ghi rõ chạy qua OpenRouter (có thể lệch nhẹ so với bài gốc gọi thẳng OpenAI); GAAMA gốc và GAAMA-TQ phải cùng nhà cung cấp.
+- Khoá trong Colab Secrets: `OPENROUTER_API_KEY` (hoặc `OPENAI_API_KEY` nếu gọi thẳng), tuỳ chọn `GH_TOKEN`.
 
 ## 8. Việc đầu tiên nên làm
 

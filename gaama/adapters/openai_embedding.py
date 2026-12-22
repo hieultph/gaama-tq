@@ -16,7 +16,7 @@ from collections import OrderedDict
 from typing import Optional, Sequence
 
 from gaama.adapters.interfaces import EmbeddingAdapter
-from gaama.adapters.providers import ResolvedProvider, resolve_provider
+from gaama.adapters.providers import ResolvedProvider, request_extra_body, resolve_provider
 from gaama.config.settings import EmbeddingSettings
 
 logger = logging.getLogger(__name__)
@@ -63,6 +63,17 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
             self._client = OpenAI(**self._resolve().client_kwargs())
         return self._client
 
+    def _request_kwargs(self) -> dict:
+        """GAAMA-TQ: extra request options for non-OpenAI gateways (empty for OpenAI)."""
+        spec = self._resolve().spec
+        if spec.name == "openai":
+            return {}
+        kwargs: dict = {"encoding_format": "float"}  # SDK default is base64; ask gateways for plain floats
+        extra_body = request_extra_body(spec)
+        if extra_body:
+            kwargs["extra_body"] = extra_body
+        return kwargs
+
     @property
     def provider(self) -> str:
         """Provider name this adapter is bound to (resolves credentials)."""
@@ -91,6 +102,7 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
         response = client.embeddings.create(
             model=self._resolve().model,
             input=text,
+            **self._request_kwargs(),
         )
         if not response.data:
             return []
@@ -120,6 +132,7 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
             response = client.embeddings.create(
                 model=self._resolve().model,
                 input=batch_texts,
+                **self._request_kwargs(),
             )
             # OpenAI returns embeddings in same order as input
             for data_item in response.data:
