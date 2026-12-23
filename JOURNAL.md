@@ -137,3 +137,33 @@ Tên loại câu hỏi lấy theo bảng 2 của bài GAAMA: Cat1 = Multi-hop, C
 5. Giám khảo chính là fractional reward của GAAMA với gpt-4o-mini; phụ là script chính thức với gpt-4o.
 
 **Cần quyết.** Quy mô tập test; C2 làm thành lượt gộp hay gộp lúc ghi; ngân sách trần cho Giai đoạn 1.
+
+## 2026-12-23: Viết runner LongMemEval và ghi token (chưa chạy)
+
+**Mục tiêu.** Có công cụ để đo chi phí thật trước khi chạy lớn. Thiết kế phải dùng được cho cả hai phương án C2 (gộp sau khi dựng, hoặc gộp ngay lúc ghi); hiện vẫn để ngỏ.
+
+**Cách làm.**
+
+- **Ghi token bước dựng trên LoCoMo:**
+  - Adapter nhúng giờ đếm token (`usage_snapshot()`).
+  - `gaama/evals/tq_usage.py` đọc số token của LLM và của nhúng từ SDK, rồi ước tiền theo giá niêm yết.
+  - `run_create_ltm.py` ghi `build_usage.json` theo từng hội thoại; notebook 00 chép tệp này lên Drive và cộng vào `run_summary.json`. Lần chạy 20261223 không có số này, vì nó chạy trước khi thêm tính năng.
+- **`gaama/evals/longmemeval/`** (mã thêm của GAAMA-TQ, không đụng GAAMA gốc):
+  - `lme_common.py`: nạp mỗi lượt thành một sự kiện, giống hệt LoCoMo (`[ngày phiên] role: text`, các lượt cách nhau 30 s), dùng đúng bộ cắt đoạn 500 từ của GAAMA. Mỗi câu một DB riêng.
+  - `prepare_data.py`: thống kê (số phiên, số lượt, số từ, số đoạn GAAMA theo đúng bộ cắt, độ trùng phiên) rồi chia tập phân tầng theo loại câu và cờ từ chối, seed 2026. Dev 100 câu, phần còn lại là test pool. Ba câu chạy thử là các câu có số đoạn ở mức trung vị trong dev, mỗi loại một câu: multi-session, knowledge-update, temporal-reasoning.
+  - `run_build.py`: dựng song song nhiều tiến trình. Đồ thị lưu ở `ltm/<BUILD_ID>/<qid>/`. Tệp `build_meta.json` ghi cuối cùng, đánh dấu câu đã dựng xong, gồm thời gian, số đoạn, số token và tiền ước. Chạy tiếp được nếu bị ngắt.
+  - `run_qa.py`: truy xuất giống `run_pass1_only.py`, chạy trên bản sao DB. Hai giám khảo: GAAMA (gpt-4o-mini) và giám khảo chính thức (prompt `get_anscheck_prompt` nạp thẳng từ `evaluate_qa.py`, commit 9e0b455; mô hình `gpt-4o-2024-08-06`). Ghi `results.jsonl` sau từng câu, xuất `hypotheses.jsonl` đúng định dạng chính thức, cộng dồn token theo vai trò (trả lời, giám khảo GAAMA, giám khảo chính thức).
+- **Notebook `01_longmemeval_prepare_pilot.ipynb`:** chế độ `STAGE="prepare"` không tốn API; chế độ `STAGE="pilot"` chạy 3 câu và ngoại suy chi phí cho dev 100, test pool và đủ 500 câu, dựa trên giá thật mỗi đoạn.
+
+**Quyết định thiết kế (áp như nhau cho mọi nhánh).**
+
+- Câu trả lời được kèm "(Current date: <question_date>)". Truy xuất vẫn dùng câu hỏi gốc. Lý do: câu temporal-reasoning hỏi theo ngày hỏi ("bao nhiêu ngày trước"). Có thể tắt bằng `--date-in-answer off`.
+- Sửa ước tính: bộ cắt của GAAMA đếm **từ**, không đếm token. Ước tính chi phí trong `docs/longmemeval-plan.md` sẽ được thay bằng số đo.
+
+**Kiểm tra.** Đã chạy luồng trên dữ liệu giả với SDK và LLM giả: chia tập; dựng (cả lần chạy tiếp, câu đã dựng được bỏ qua); chấm (một câu lỗi thì các câu khác vẫn chạy, lần chạy lại chỉ làm câu lỗi, token cộng dồn đúng); prompt chính thức nạp được. Chưa chạy với API thật vì máy này không cài được `sqlite-vec`.
+
+**Bước tiếp.**
+
+1. Andrew chạy notebook 01 với `STAGE="prepare"` và gửi `stats.json`.
+2. Duyệt rồi chạy `STAGE="pilot"` (ước 1 đến 3 USD).
+3. Từ giá thật mỗi đoạn, chốt quy mô dev và test.

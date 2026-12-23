@@ -74,6 +74,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 - `scripts/setup_colab.sh`: lệnh dựng môi trường (chưa chạy thử).
 - `gaama/`: mã GAAMA gốc (upstream commit 94b261c), sửa ở đây sau cờ cấu hình.
 - `notebooks/00_reproduce_gaama_locomo.ipynb`: notebook Colab tái lập GAAMA trên LoCoMo (Giai đoạn 0).
+- `notebooks/01_longmemeval_prepare_pilot.ipynb` và `gaama/evals/longmemeval/`: LongMemEval-S (thống kê, chia tập, dựng mỗi câu một đồ thị, chấm bằng hai giám khảo, ghi token). Đồ thị đã dựng ở Drive `longmemeval/ltm/<BUILD_ID>/`, dùng lại cho mọi nhánh chỉ đổi truy xuất.
 
 ## 7. Nơi chạy và lưu (chốt 21/12/2026)
 

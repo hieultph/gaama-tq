@@ -10,6 +10,8 @@ Mã và tài liệu cho bài báo GAAMA-TQ: mở rộng GAAMA (bộ nhớ dài h
 - `JOURNAL.md`: nhật ký nghiên cứu và thực nghiệm.
 - `results/RESULTS_LOG.md`: sổ ghi kết quả thật. `results/notebook_runs/`: bản notebook đã chạy (có output) của từng lần chạy lớn. Đầu ra lớn (đồ thị SQLite, kết quả thô, log) để trên Google Drive, không đưa vào git.
 - `scripts/setup_colab.sh`: dựng môi trường bằng dòng lệnh (Colab terminal hoặc Linux).
+- `notebooks/01_longmemeval_prepare_pilot.ipynb`: LongMemEval-S. `STAGE="prepare"` để thống kê và chia tập (không tốn API); `STAGE="pilot"` để chạy thử 3 câu, có ghi token. Mã nằm ở `gaama/evals/longmemeval/` (`prepare_data.py`, `run_build.py`, `run_qa.py`).
+- `scripts/make_nb_01_longmemeval.py`: sinh lại notebook 01.
 - `scripts/make_nb_00_reproduce.py`: sinh lại notebook 00 (`python3 scripts/make_nb_00_reproduce.py notebooks/00_reproduce_gaama_locomo.ipynb`).
 
 Thay đổi so với GAAMA gốc trong `gaama/` (đều có dấu `GAAMA-TQ` trong mã, mặc định tắt):

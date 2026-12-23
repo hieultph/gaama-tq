@@ -49,6 +49,8 @@ Nguồn: README và `src/evaluation/evaluate_qa.py` của https://github.com/xia
 
 **Quy đổi sang LongMemEval-S.** Mỗi câu có khoảng 115 nghìn token lịch sử, tức khoảng 230 đoạn 500 token. Con số thật có thể tới khoảng 300 đoạn, vì lượt trả lời của trợ lý thường dài và một lượt dài hơn 500 token sẽ thành một đoạn riêng.
 
+> **Sửa 23/12/2026:** bộ cắt đoạn của GAAMA đếm **từ** chứ không đếm token (`_estimate_event_tokens` lấy số từ làm xấp xỉ), mỗi lượt còn có tiền tố ngày tháng. Vì vậy số đoạn thật có thể khác ước tính trên. `prepare_data.py` mô phỏng đúng bộ cắt này và ghi số đoạn của từng câu vào `per_question.jsonl`. Bảng dưới sẽ được thay bằng số đo từ lần chạy thử 3 câu (notebook 01).
+
 | | Mỗi câu | 100 câu | 500 câu |
 |---|---|---|---|
 | Thời gian chạy tuần tự (230–300 đoạn × 15–21 s) | 1,0 đến 1,75 giờ | 100 đến 175 giờ | 500 đến 875 giờ |

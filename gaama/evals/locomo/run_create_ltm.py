@@ -273,6 +273,21 @@ def create_ltm(
         sdk.create(create_opts)
 
         elapsed = time.time() - t0
+
+        # GAAMA-TQ: record build token usage per sample (data_dir/build_usage.json).
+        try:
+            sys.path.insert(0, str(_FILE_DIR.parent))
+            from tq_usage import sdk_usage
+            u = sdk_usage(sdk, llm_model, EMBEDDING_MODEL)
+            u.update({"seconds": round(elapsed, 1), "sessions": len(sessions), "events": total_events})
+            usage_path = data_dir / "build_usage.json"
+            all_u = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {}
+            all_u[sid] = u
+            _save_progress(usage_path, all_u)
+            print(f"[{idx + 1}/{total}] build usage {sid}: llm={u['llm']} emb={u['embedding']} "
+                  f"est ${(u['llm_cost_usd_est'] or 0) + (u['embedding_cost_usd_est'] or 0):.4f}", flush=True)
+        except Exception as e:  # never fail a build because of accounting
+            print(f"WARNING: could not record build usage: {e}", flush=True)
         print(
             f"[{idx + 1}/{total}] Created LTM for {sid}: "
             f"{len(sessions)} sessions, {total_events} events, "

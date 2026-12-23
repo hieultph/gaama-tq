@@ -12,6 +12,7 @@ Also provides embed_batch() for batching multiple texts in a single API call.
 from __future__ import annotations
 
 import logging
+import threading
 from collections import OrderedDict
 from typing import Optional, Sequence
 
@@ -37,6 +38,21 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
         self._resolved: Optional[ResolvedProvider] = None
         self._cache: OrderedDict[str, list[float]] = OrderedDict()
         self._cache_size = cache_size
+        # GAAMA-TQ: token accounting, so runs can report embedding cost.
+        self._usage_lock = threading.Lock()
+        self._usage = {"calls": 0, "prompt_tokens": 0, "texts": 0}
+
+    def _record_usage(self, response, n_texts: int) -> None:
+        usage = getattr(response, "usage", None)
+        with self._usage_lock:
+            self._usage["calls"] += 1
+            self._usage["texts"] += n_texts
+            self._usage["prompt_tokens"] += int(getattr(usage, "prompt_tokens", 0) or 0)
+
+    def usage_snapshot(self) -> dict:
+        """Return a thread-safe copy of accumulated embedding API usage."""
+        with self._usage_lock:
+            return dict(self._usage)
 
     def _resolve(self) -> ResolvedProvider:
         """Resolve provider defaults lazily, so construction stays offline."""
@@ -104,6 +120,7 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
             input=text,
             **self._request_kwargs(),
         )
+        self._record_usage(response, 1)
         if not response.data:
             return []
         result = list(response.data[0].embedding)
@@ -134,6 +151,7 @@ class OpenAICompatibleEmbeddingAdapter(EmbeddingAdapter):
                 input=batch_texts,
                 **self._request_kwargs(),
             )
+            self._record_usage(response, len(batch_texts))
             # OpenAI returns embeddings in same order as input
             for data_item in response.data:
                 orig_idx, orig_text = to_fetch[data_item.index]

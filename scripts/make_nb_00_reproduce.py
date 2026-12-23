@@ -174,6 +174,8 @@ def snapshot_to_drive():
     sqlite_copy(f"{LOCAL_LTM}/{DB_NAME}", f"{LTM_DRIVE}/{DB_NAME}")
     if os.path.isdir(f"{LOCAL_LTM}/blobs"):
         shutil.copytree(f"{LOCAL_LTM}/blobs", f"{LTM_DRIVE}/blobs", dirs_exist_ok=True)
+    if os.path.exists(f"{LOCAL_LTM}/build_usage.json"):   # token của bước dựng, theo hội thoại
+        shutil.copy(f"{LOCAL_LTM}/build_usage.json", f"{LTM_DRIVE}/build_usage.json")
     shutil.copy(f"{LOCAL_LTM}/{PROGRESS}", f"{LTM_DRIVE}/{PROGRESS}")   # chép sau cùng: tiến độ chỉ ghi khi DB đã lên Drive
 
 def completed_samples():
@@ -189,6 +191,8 @@ if os.path.exists(f"{LTM_DRIVE}/{PROGRESS}"):
     sqlite_copy(f"{LTM_DRIVE}/{DB_NAME}", f"{LOCAL_LTM}/{DB_NAME}")
     if os.path.isdir(f"{LTM_DRIVE}/blobs"):
         shutil.copytree(f"{LTM_DRIVE}/blobs", f"{LOCAL_LTM}/blobs")
+    if os.path.exists(f"{LTM_DRIVE}/build_usage.json"):
+        shutil.copy(f"{LTM_DRIVE}/build_usage.json", f"{LOCAL_LTM}/build_usage.json")
     shutil.copy(f"{LTM_DRIVE}/{PROGRESS}", f"{LOCAL_LTM}/{PROGRESS}")
     print("Đã khôi phục từ Drive. Hội thoại đã dựng:", sorted(completed_samples()))
 else:
@@ -300,6 +304,18 @@ for arm in ARMS:
     print(f"{arm}: n={row['n']} overall={row['overall']}  {row['by_category']}")
     print(f"   CI95 bootstrap theo câu: {row['ci95_bootstrap_question']}  "
           f"t theo hội thoại: {row.get('ci95_t_conversation')}  G0: {row.get('gate_G0_pass')}")
+bu_path = f"{LTM_DRIVE}/build_usage.json"
+if os.path.exists(bu_path):   # có từ commit ghi token trở đi; các lần chạy cũ không có
+    bu = json.load(open(bu_path))
+    summary["build_usage"] = {
+        "samples": sorted(bu),
+        "llm_prompt_tokens": sum((v.get("llm") or {}).get("prompt_tokens", 0) for v in bu.values()),
+        "llm_completion_tokens": sum((v.get("llm") or {}).get("completion_tokens", 0) for v in bu.values()),
+        "embedding_tokens": sum((v.get("embedding") or {}).get("prompt_tokens", 0) for v in bu.values()),
+        "cost_usd_est": round(sum((v.get("llm_cost_usd_est") or 0) + (v.get("embedding_cost_usd_est") or 0)
+                                  for v in bu.values()), 4),
+        "seconds": round(sum(v.get("seconds", 0) for v in bu.values()), 1)}
+    print("Bước dựng:", summary["build_usage"])
 summary["finished_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
 json.dump(summary, open(f"{RES_DRIVE}/run_summary.json", "w"), indent=2)
 if SMOKE:
