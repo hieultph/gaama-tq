@@ -37,6 +37,8 @@ Cải tiến GAAMA bằng (C1) bộ dựng ngữ cảnh theo câu hỏi và (C2)
 
 ## Giai đoạn 1. Đường chạy LongMemEval (tuần 2)
 
+> Cập nhật 23/12/2026: đã tìm hiểu kỹ bộ dữ liệu, cách chấm, chi phí và đề xuất quy mô ở `docs/longmemeval-plan.md`. Đọc tệp đó trước các bước dưới đây; chỗ nào khác thì theo tệp đó.
+
 1. Tải LongMemEval (Wu và cộng sự, ICLR 2025). Dùng bản `longmemeval_s` (khoảng 500 câu, mỗi câu một "đống hội thoại" khoảng 115 nghìn token, có trường loại câu hỏi). Kiểm tra lại tên bộ trên Hugging Face và giấy phép trước khi dùng.
 2. Viết adapter đổi định dạng LongMemEval sang định dạng hội thoại GAAMA (phiên, lượt, mốc thời gian phiên). Giữ mốc thời gian phiên vì C2 cần nó.
 3. **Giảm chi phí:** các câu dùng chung nhiều phiên lấy từ một kho. Cache kết quả rút fact theo hash của phiên để không gọi LLM lại cho phiên đã xử lý. Đo tỉ lệ trùng trước khi ước chi phí cuối.

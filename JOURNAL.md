@@ -107,3 +107,33 @@ Tên loại câu hỏi lấy theo bảng 2 của bài GAAMA: Cat1 = Multi-hop, C
 
 - Có đo độ dao động của bước dựng (dựng lại 2 lần nữa, mỗi lần khoảng 1,8 giờ) không, hay chỉ đo độ dao động của bước chấm?
 - Có cần ablation belief off như bài báo đã làm không?
+
+## 2026-12-23: Tìm hiểu LongMemEval trước khi viết runner
+
+**Mục tiêu.** Tránh tốn tiền vào một cấu hình chạy sai. Chưa viết runner, chưa gọi API trả phí. Chi tiết và nguồn: `docs/longmemeval-plan.md`.
+
+**Đã kiểm.**
+
+- **Bộ dữ liệu:** dùng `xiaowu0162/longmemeval-cleaned` (MIT, phát hành 9/2025, thay bản gốc). Bản S có 500 câu; mỗi câu kèm khoảng 115 nghìn token lịch sử, khoảng 40 phiên; tệp nặng 277 MB.
+- **Loại câu:** single-session-user 70, single-session-assistant 56, preference 30, multi-session 133, knowledge-update 78, temporal-reasoning 133; ngoài ra có 30 câu từ chối (`_abs`).
+- **Cách chấm chính thức:** script `evaluate_qa.py`, giám khảo `gpt-4o-2024-08-06`, chấm nhị phân, prompt riêng theo loại câu. Prompt cho câu thời gian không phạt lệch một.
+- **GAAMA:** cả bài báo lẫn mã đều không có LongMemEval.
+- **Zep:** báo LongMemEval-S với gpt-4o-mini được 63,8 (đưa cả lịch sử vào ngữ cảnh được 55,4), chạy trên bản dữ liệu gốc.
+
+**Ước chi phí (chưa đo).** Dựng LoCoMo mất khoảng 15 đến 21 giây cho mỗi đoạn 500 token. Mỗi câu LongMemEval-S có khoảng 230 đến 300 đoạn, nên mất khoảng 1 đến 1,75 giờ nếu chạy tuần tự. Về tiền: 100 câu ước 23 đến 90 USD, 500 câu ước 115 đến 450 USD. Khoảng ước rộng vì chưa biết số token của bước dựng (script không ghi).
+
+**Nhận xét.**
+
+- Cache theo phiên không an toàn cho baseline. Lý do: prompt rút fact của GAAMA dùng ngữ cảnh đồ thị đã có, và đoạn 500 token có thể vắt qua ranh giới phiên.
+- C1 dùng lại được đồ thị đã dựng.
+- C2 nên làm thành lượt gộp theo thứ tự thời gian trên đồ thị đã dựng. Cách này rẻ, lại tách được hiệu quả của C2 khỏi độ dao động của bước rút fact.
+
+**Bước tiếp (đề xuất, chờ Andrew duyệt).**
+
+1. Thống kê bộ dữ liệu và chia tập dev/test, không tốn API.
+2. Chạy thử 3 câu có ghi token, khoảng 1 đến 3 USD.
+3. Chạy tập dev 100 câu.
+4. Chạy tập test 200 câu phân tầng (hoặc 400 câu nếu giá thật thấp).
+5. Giám khảo chính là fractional reward của GAAMA với gpt-4o-mini; phụ là script chính thức với gpt-4o.
+
+**Cần quyết.** Quy mô tập test; C2 làm thành lượt gộp hay gộp lúc ghi; ngân sách trần cho Giai đoạn 1.
