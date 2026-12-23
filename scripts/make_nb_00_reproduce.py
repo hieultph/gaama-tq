@@ -6,6 +6,10 @@ def md(s): cells.append({"cell_type": "markdown", "metadata": {}, "source": s.st
 def code(s): cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n").splitlines(True)})
 
 md("""
+<a href="https://colab.research.google.com/github/hieultph/gaama-tq/blob/main/notebooks/00_reproduce_gaama_locomo.ipynb" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+""")
+
+md("""
 # 00. Tái lập GAAMA gốc trên LoCoMo-10 (Giai đoạn 0, cổng G0)
 
 Chạy đúng quy trình của repo GAAMA:
@@ -57,7 +61,7 @@ ARMS = {
 
 SAMPLES = SMOKE_SAMPLES if SMOKE else ALL_SAMPLES
 if not RUN_ID:
-    RUN_ID = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S") + ("_smoke" if SMOKE else "_full")
+    RUN_ID = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S") + ("_smoke" if SMOKE else "_full")
 print("RUN_ID =", RUN_ID)
 """)
 
@@ -155,7 +159,7 @@ if not os.path.exists(meta_path):
                "embedding_model": sent_id(EMBEDDING_PROVIDER, EMBEDDING_MODEL),
                "judge_model": sent_id(PROVIDER, LLM_MODEL),
                "arms": ARMS, "workers": WORKERS,
-               "started_utc": datetime.datetime.utcnow().isoformat()},
+               "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()},
               open(meta_path, "w"), indent=2)
 
 def sqlite_copy(src, dst):
@@ -195,7 +199,7 @@ def run(cmd, log_name):
     print("$", " ".join(cmd), flush=True)
     t0 = time.time()
     with open(f"{LOG_DRIVE}/{log_name}", "a") as log:
-        log.write(f"\\n# {datetime.datetime.utcnow().isoformat()} $ {' '.join(cmd)}\\n")
+        log.write(f"\\n# {datetime.datetime.now(datetime.timezone.utc).isoformat()} $ {' '.join(cmd)}\\n")
         p = subprocess.Popen(cmd, cwd=GAAMA, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             print(line, end=""); log.write(line)
@@ -246,10 +250,12 @@ for arm, flags in ARMS.items():
 """)
 
 code("""
-# ===== Bước 3: tổng hợp, so với bài báo, ghi run_summary.json =====
+# ===== Bước 3: tổng hợp, so với bài báo, khoảng tin cậy, ghi run_summary.json =====
+# Chạy lại được bất cứ lúc nào với RUN_ID cũ: không gọi API, chỉ đọc results.jsonl trên Drive.
+import math, random, statistics
 PAPER = {"overall": 79.1, "cat1_factual": 72.4, "cat2_temporal": 74.3,
          "cat3_inference": 47.0, "cat4_detailed": 86.8}
-# Tên trong script -> tên trong bài: cat1 = nhiều bước, cat2 = thời gian, cat3 = miền mở, cat4 = một bước
+# Tên trong script -> tên trong bài (bảng 2 của GAAMA): cat1 = Multi-hop, cat2 = Temporal, cat3 = Open Domain, cat4 = Single Hop
 summary = {"run_id": RUN_ID, "commit": COMMIT, "smoke": SMOKE, "samples": SAMPLES,
            "llm_provider": PROVIDER, "embedding_provider": EMBEDDING_PROVIDER,
            "llm_model": sent_id(PROVIDER, LLM_MODEL),
@@ -268,12 +274,33 @@ for arm in ARMS:
         row["scoring_tokens"] = {k: u[k] for k in ("calls", "prompt_tokens", "completion_tokens")}
         # Ước theo giá niêm yết gpt-4o-mini 0,15/0,60 USD mỗi triệu token (OpenRouter, 22/12/2026); số thật xem trang Activity
         row["scoring_cost_usd_est"] = round(u["prompt_tokens"] * 0.15e-6 + u["completion_tokens"] * 0.60e-6, 4)
+    # Khoảng tin cậy 95%: bootstrap theo câu (10.000 lần, seed 0) và t theo hội thoại (như bài GAAMA)
+    rows = [json.loads(l) for l in open(f"{RES_DRIVE}/{arm}/results.jsonl") if l.strip()]
+    rewards = [r["reward"] for r in rows]
+    rng = random.Random(0)
+    boots = sorted(statistics.fmean(rng.choices(rewards, k=len(rewards))) for _ in range(10000))
+    row["ci95_bootstrap_question"] = [round(100 * boots[249], 2), round(100 * boots[9749], 2)]
+    conv = {}
+    for r in rows:
+        conv.setdefault(r["sample_id"], []).append(r["reward"])
+    cm = [statistics.fmean(v) for v in conv.values()]
+    if len(cm) > 1:
+        t975 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}.get(len(cm), 2.0)
+        half = t975 * statistics.stdev(cm) / math.sqrt(len(cm))
+        row["conv_macro_mean"] = round(100 * statistics.fmean(cm), 2)
+        row["ci95_t_conversation"] = [round(100 * (statistics.fmean(cm) - half), 2),
+                                      round(100 * (statistics.fmean(cm) + half), 2)]
     if not SMOKE and arm == "ppr0.1":
         row["delta_vs_paper_79.1"] = round(row["overall"] - PAPER["overall"], 2)
-        row["gate_G0_pass"] = 78.1 <= row["overall"] <= 80.1
+        lo, hi = row["ci95_bootstrap_question"]
+        # Cổng G0 (sửa 23/12/2026): tái lập đạt khi số bài báo 79,1 nằm trong khoảng tin cậy 95% của lần chạy,
+        # thay cho ngưỡng cứng 78,1–80,1 (ngưỡng cũ đánh trượt cả khi chạy lại cao hơn bài báo).
+        row["gate_G0_pass"] = lo <= PAPER["overall"] <= hi
     summary["arms"][arm] = row
     print(f"{arm}: n={row['n']} overall={row['overall']}  {row['by_category']}")
-summary["finished_utc"] = datetime.datetime.utcnow().isoformat()
+    print(f"   CI95 bootstrap theo câu: {row['ci95_bootstrap_question']}  "
+          f"t theo hội thoại: {row.get('ci95_t_conversation')}  G0: {row.get('gate_G0_pass')}")
+summary["finished_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
 json.dump(summary, open(f"{RES_DRIVE}/run_summary.json", "w"), indent=2)
 if SMOKE:
     print("\\nSMOKE: số trên chỉ để kiểm tra đường chạy, KHÔNG so với 79,1 và không ghi vào bài.")

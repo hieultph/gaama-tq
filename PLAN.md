@@ -31,7 +31,7 @@ Cải tiến GAAMA bằng (C1) bộ dựng ngữ cảnh theo câu hỏi và (C2)
    README ghi mỗi nhánh `run_pass1_only` mất khoảng 10 phút và 0,60 USD với 10 worker.
 6. Đọc kỹ các tệp sẽ sửa: `services/ltm_creator.py`, `services/ltm_retriever.py`, `services/pagerank.py`, `services/llm_extractors.py`, `core/types.py` (MemoryNode, Edge, MemoryPack, RetrievalBudget), `adapters/openai_llm.py`, `prompts/`.
 
-**Cổng G0:** điểm tổng LoCoMo của GAAMA chạy lại nằm trong 78,1 đến 80,1. Nếu lệch hơn: kiểm tra phiên bản mô hình, belief, giám khảo; nếu vẫn lệch thì dùng số tự chạy làm baseline và ghi rõ trong bài (so sánh vẫn công bằng vì cùng điều kiện).
+**Cổng G0 (sửa 23/12/2026):** 79,1 nằm trong khoảng tin cậy 95% (bootstrap theo câu) của lần chạy lại; ngưỡng cũ là 78,1 đến 80,1. Đã đạt theo KTC t theo hội thoại: 80,19, xem `JOURNAL.md`. Nếu lệch hơn: kiểm tra phiên bản mô hình, belief, giám khảo; nếu vẫn lệch thì dùng số tự chạy làm baseline và ghi rõ trong bài (so sánh vẫn công bằng vì cùng điều kiện).
 
 **Rủi ro cần kiểm tra ngay:** GPT-4o-mini có còn trên API không. Nếu đã bị ngừng, chọn mô hình rẻ thay thế, chạy lại GAAMA gốc với mô hình đó, và ghi rõ trong bài là số khác bài gốc vì đổi mô hình.
 

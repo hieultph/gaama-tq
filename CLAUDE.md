@@ -37,6 +37,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 6. **Giữ bản gốc chạy lại được:** mọi thay đổi nằm sau cờ cấu hình (ví dụ `context_policy=fixed|adaptive`, `temporal=off|on`). Tắt cả hai cờ phải ra đúng GAAMA gốc.
 7. Các runner MemoryArena trong repo GAAMA có `cleanup()` xoá thư mục output mặc định: **luôn truyền `--output`**.
 8. Không commit khoá API. Dùng biến môi trường `OPENROUTER_API_KEY` (hoặc `OPENAI_API_KEY`).
+9. **Cập nhật `JOURNAL.md` sau mỗi thí nghiệm hoặc mỗi quyết định** (vấn đề, ý tưởng, cách làm, lệnh và commit, kết quả đo được kèm run_id, nhận xét, bước tiếp). Số trong nhật ký chỉ là số đã đo; số mục tiêu ghi rõ là mục tiêu.
 
 ## 5. Số liệu bài gốc cần nhớ (LoCoMo-10, giám khảo GPT-4o-mini, fractional reward)
 
@@ -55,6 +56,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 - MemoryArena trung bình: GAAMA 62,6, HippoRAG 2 61,2.
 - GAAMA chưa chạy LongMemEval: đó là chỗ trống C2 nhắm vào.
 - Chi tiết thêm: `docs/gaama-baseline.md`.
+- **Số tự chạy lại (23/12/2026, run `20261223-070611_full`, qua OpenRouter):** GAAMA 80,19 tổng; Multi-hop 75,94; Temporal 77,47; Open Domain 46,54; Single Hop 86,50 (n = 1.540). **Đây là baseline GAAMA dùng cho mọi so sánh**, không dùng 79,1 của bài khi so với GAAMA-TQ.
 
 ## 6. Bản đồ tệp
 
@@ -67,6 +69,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 - `docs/paper-outline.md`: dàn bài ESWA.
 - `docs/writing-style.md`: tóm tắt cách viết rút ra từ bài Q1 của thầy Huỳnh Thế Thiện (người hướng dẫn của Andrew), kèm bảng kiểm.
 - `docs/reference/`: bản xuất đầy đủ của hai tài liệu đã làm trước đó (tổng hợp Agentic AI trên ESWA/EAAI; học viết Q1 theo thầy Thiện).
+- `JOURNAL.md`: nhật ký nghiên cứu và thực nghiệm theo ngày.
 - `results/RESULTS_LOG.md`: sổ ghi kết quả thật.
 - `scripts/setup_colab.sh`: lệnh dựng môi trường (chưa chạy thử).
 - `gaama/`: mã GAAMA gốc (upstream commit 94b261c), sửa ở đây sau cờ cấu hình.
@@ -79,6 +82,7 @@ Tệp này để một phiên Claude Code mới hiểu ngay bài báo đang làm
 - **API qua OpenRouter (chốt 22/12/2026):** chat, giám khảo và nhúng đều đi qua OpenRouter với `openai/gpt-4o-mini` và `openai/text-embedding-3-small`, ghim nguồn phục vụ OpenAI. Không đổi mô hình nhúng khác. Khi báo kết quả và viết bài, ghi rõ chạy qua OpenRouter (có thể lệch nhẹ so với bài gốc gọi thẳng OpenAI); GAAMA gốc và GAAMA-TQ phải cùng nhà cung cấp.
 - Khoá trong Colab Secrets: `OPENROUTER_API_KEY` (hoặc `OPENAI_API_KEY` nếu gọi thẳng), tuỳ chọn `GH_TOKEN`.
 
-## 8. Việc đầu tiên nên làm
+## 8. Đang ở đâu
 
-Giai đoạn 0 trong `PLAN.md`: dựng môi trường, chạy lại GAAMA gốc trên LoCoMo với GPT-4o-mini, so với 79,1. Chưa viết code cải tiến cho tới khi tái lập được bản gốc (lệch không quá khoảng 1 điểm).
+- Giai đoạn 0 xong ngày 23/12/2026: tái lập GAAMA trên LoCoMo được 80,19 (bài báo 79,1 nằm trong khoảng tin cậy 95%). Xem `JOURNAL.md`.
+- Tiếp theo: Giai đoạn 1 (LongMemEval). Kế hoạch đã nghiên cứu và ước chi phí: `docs/longmemeval-plan.md`. Đo thử vài câu trước khi chạy lớn.
