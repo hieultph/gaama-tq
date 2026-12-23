@@ -167,3 +167,31 @@ Tên loại câu hỏi lấy theo bảng 2 của bài GAAMA: Cat1 = Multi-hop, C
 1. Andrew chạy notebook 01 với `STAGE="prepare"` và gửi `stats.json`.
 2. Duyệt rồi chạy `STAGE="pilot"` (ước 1 đến 3 USD).
 3. Từ giá thật mỗi đoạn, chốt quy mô dev và test.
+
+## 2026-12-24: Chia lại LongMemEval theo nhóm bằng chứng (sửa rò rỉ dev/test)
+
+**Vấn đề.** Andrew đã chạy notebook 01 với `STAGE="prepare"` (23/12). Số liệu ra đúng như bài gốc: 500 câu, 30 câu từ chối, trung bình 204,2 đoạn GAAMA mỗi câu, tổng 102.094 đoạn. Nhưng bản chia v1 (`splits/seed2026_dev100`) xếp riêng từng câu. LongMemEval lại có những câu "anh em" dựng trên cùng bằng chứng:
+- `X` và biến thể từ chối `X_abs`. Phiên trả lời của `X_abs` được đổi tên thành `answer_..._abs_k`, nhưng nội dung giữ nguyên.
+- Những cặp có id liền nhau (ví dụ `9a707b81`/`9a707b82`), hỏi hai câu khác nhau trên cùng một bộ bằng chứng.
+
+Dev sẽ dùng để khớp chính sách theo loại câu hỏi và các ngưỡng của C1. Nếu một câu nằm ở dev mà câu anh em của nó nằm ở test thì đó là rò rỉ.
+
+**Kiểm chứng.** Mình dùng tệp oracle (chỉ chứa các phiên bằng chứng), băm từng lượt nói từ 8 từ trở lên sau khi chuẩn hoá, rồi đếm số lượt chung giữa các cặp câu.
+- Có đúng 51 cặp liên kết, và chúng tách bạch rõ: cặp ít nhất cũng chung 8 lượt, các cặp còn lại không chung lượt nào. Cụ thể có 29 cặp `X`/`X_abs` (cả 30 câu từ chối, trừ một câu không có câu gốc tương ứng), 5 cặp chung id phiên trả lời, và 17 cặp chỉ chung nội dung lượt nói.
+- Bản v1 có **15 cặp nằm ở hai phía**, khớp đúng 15 cặp đã nghi ngờ: 031748ae, 0862e8bf, 19b5f2b3, 2698e78f, 29f2956b, 6456829e, eeda8a6d và gpt4_fe651585 cùng bản `_abs` của chúng; thêm 4dfccbf7/8, 9a707b81/2, b46e15ed/e, eac54adc/d, gpt4_468eb063/4, gpt4_e061b84f/g, gpt4_fa19884c/d.
+- Các phiên đệm (không phải bằng chứng) được LongMemEval cố ý dùng chung giữa các haystack, nên không tính là rò rỉ. Số phiên đệm chung giữa dev và test vẫn được ghi lại để tham khảo.
+
+**Cách làm (`prepare_data.py --split grouped`, mặc định mới).**
+- Gom nhóm bằng union-find. Hai câu vào cùng nhóm khi thoả một trong ba điều: (a) id giống nhau sau khi bỏ `_abs`; (b) id phiên trả lời giống nhau sau khi bỏ `_abs`; (c) các phiên trả lời chung từ 3 lượt dài trở lên.
+- Kết quả: 449 nhóm, gồm 398 nhóm một câu và 51 nhóm hai câu.
+- Phân tầng theo "chữ ký" của nhóm, tức bộ (loại câu × cờ từ chối) của các thành viên. Số ghế chia theo phần dư lớn nhất, tính theo nhóm nguyên, seed 2026. Ba câu chạy thử được giữ cố định bằng `--pilot-ids` và ép vào dev.
+- Có kiểm tra rò rỉ ghi trong `split_dev.json["leakage_check"]` và `stats.json`. Nếu vẫn còn cặp nằm hai phía thì script dừng, notebook cũng assert.
+- Bản v1 vẫn tái lập được bằng `--split flat`. Thư mục mới là `splits/seed2026_dev100_grouped`; thư mục cũ trên Drive giữ nguyên để đối chiếu.
+
+**Kết quả (chạy thử trên oracle; dev chỉ phụ thuộc id, loại câu và phiên bằng chứng nên ra giống hệt trên tệp S).**
+- Dev 100 câu, test pool 400 câu, 0 cặp nằm hai phía. Dev có 10 nhóm hai câu (20%, khớp tỉ lệ 102/500 của toàn bộ).
+- Phân bổ dev (thực tế/mục tiêu): KU 16/14,4, KU_abs 1/1,2, MS 24/24,2, MS_abs 2/2,4, SSA 11/11,2, SSP 6/6, SSU 13/12,8, SSU_abs 1/1,2, TR 25/25,4, TR_abs 1/1,2.
+- Lệch lớn nhất là 1,6 câu (knowledge-update), do phải chia theo nhóm nguyên.
+- Ba câu chạy thử vẫn ở dev: 7024f17c, 945e3d21, gpt4_2c50253f.
+
+**Nhận xét.** Lần chạy thử 3 câu không bị ảnh hưởng. Việc chọn câu cho test (200 hay 400) cũng phải lấy theo nhóm, không lấy theo câu lẻ.

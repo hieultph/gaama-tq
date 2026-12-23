@@ -95,3 +95,6 @@ Khoảng ước rất rộng vì chưa biết số token mỗi đoạn. **Phải
 1. **Quy mô tập test LongMemEval:** 200 câu phân tầng (đề xuất), 400 câu còn lại theo PLAN, hay đủ 500 câu như phần lớn các bài khác. Nên quyết sau bước chạy thử 3 câu, khi đã có giá thật.
 2. **Làm C2 thành lượt gộp trên đồ thị đã dựng (đề xuất)** hay gộp ngay lúc ghi như PLAN viết. Cách thứ hai buộc dựng lại toàn bộ.
 3. **Ngân sách trần cho Giai đoạn 1**, theo quy tắc hỏi trước khi chạy việc tốn hơn khoảng 20 USD. Tập dev 100 câu có thể vượt mức này.
+
+
+> **Sửa 24/12/2026 (chia tập):** bản chia v1 theo từng câu để 15 cặp câu "anh em" (cùng bằng chứng: `X`/`X_abs`, id liền kề) nằm ở hai phía dev/test. Từ nay chia theo nhóm bằng chứng (`prepare_data.py --split grouped`, thư mục `splits/seed2026_dev100_grouped`); chi tiết trong JOURNAL 24/12. Mọi tập test con (ví dụ 200 câu) cũng phải lấy theo nhóm.

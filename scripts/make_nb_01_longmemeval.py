@@ -37,6 +37,8 @@ BUILD_ID = "s_cleaned__gaama_v1"   # bộ đồ thị: dữ liệu + cách nạp
 RUN_ID = ""                  # trống = lần chấm mới; dán RUN_ID cũ để chạy tiếp
 SEED = 2026
 DEV_SIZE = 100
+SPLIT_METHOD = "grouped"   # v2: câu anh em (X/X_abs, id liền kề cùng bằng chứng) luôn cùng một phía
+PILOT_IDS = "7024f17c,945e3d21,gpt4_2c50253f"   # giữ cố định từ v1 để số đo chi phí so được
 
 REPO_URL = "https://github.com/hieultph/gaama-tq.git"
 BRANCH = "main"
@@ -68,7 +70,7 @@ from google.colab import drive
 drive.mount("/content/drive")
 LME = f"{DRIVE_ROOT}/longmemeval"
 DATA_DRIVE = f"{LME}/data"
-SPLITS = f"{LME}/splits/seed{SEED}_dev{DEV_SIZE}"
+SPLITS = f"{LME}/splits/seed{SEED}_dev{DEV_SIZE}_{SPLIT_METHOD}"   # v1 cũ: seed2026_dev100 (có rò rỉ, giữ để đối chiếu)
 STORE = f"{LME}/ltm/{BUILD_ID}"
 RES = f"{LME}/results/{RUN_ID}"
 LOGS = f"{LME}/logs/{RUN_ID}"
@@ -150,12 +152,16 @@ code("""
 # ===== Thống kê và chia tập (không tốn API) =====
 if not os.path.exists(f"{SPLITS}/split_dev.json"):
     run(["python", "prepare_data.py", "--data", LOCAL_DATA, "--out-dir", SPLITS,
-         "--seed", str(SEED), "--dev-size", str(DEV_SIZE)], "prepare.log")
+         "--seed", str(SEED), "--dev-size", str(DEV_SIZE), "--split", SPLIT_METHOD,
+         "--pilot-ids", PILOT_IDS], "prepare.log")
 stats = json.load(open(f"{SPLITS}/stats.json"))
 for k in ("n_questions", "by_type", "abstention", "sessions_per_question", "words_per_question",
           "gaama_chunks_per_question", "session_slots_total", "unique_session_ids", "unique_session_contents"):
     print(k, ":", stats[k])
 print("pilot:", json.load(open(f"{SPLITS}/split_pilot.json")))
+leak = json.load(open(f"{SPLITS}/split_dev.json"))["leakage_check"]
+print("leakage_check:", {k: v for k, v in leak.items() if k != "cross"})
+assert leak["ok"], "dev/test còn câu anh em nằm hai phía"
 if STAGE == "prepare":
     print("\\nSTAGE=prepare: dừng ở đây. Gửi stats.json cho Claude; đặt STAGE='pilot' khi đã duyệt chạy thử.")
 """)
