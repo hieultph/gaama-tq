@@ -155,7 +155,8 @@ def main() -> None:
         hyp = answer_from_memory(q_ans, pack, llm=answer_llm, model=LLM_MODEL, temperature=0) if mem else ""
         row = {"question_id": qid, "question_type": it["question_type"], "abstention": is_abstention(qid),
                "question": it["question"], "question_date": it.get("question_date", ""),
-               "gold": str(it["answer"]), "hypothesis": hyp, "memory_words": len(mem.split())}
+               "gold": str(it["answer"]), "hypothesis": hyp, "memory_words": len(mem.split()),
+               "memory": mem}  # retrieved context, kept for error analysis
         if "gaama" in judges:
             j = _compute_hypothesis_reward(it["question"], str(it["answer"]), hyp, judge_llm,
                                            llm_model=EVAL_MODEL, temperature=0)
@@ -205,6 +206,25 @@ def main() -> None:
         return {"mean": round(100 * statistics.fmean(vals), 2), "n": len(vals),
                 "by_type": {t: {"mean": round(100 * statistics.fmean(v), 2), "n": len(v)} for t, v in sorted(by_t.items())}}
 
+    def judge_agreement(rs):
+        """Official yes/no vs GAAMA fractional reward binarised at >= 0.5 (and at == 1.0)."""
+        both = [r for r in rs if "reward_gaama" in r and "label_official" in r]
+        if not both:
+            return None
+        out = {"n": len(both)}
+        for name, thr in (("gaama>=0.5", 0.5), ("gaama==1", 1.0)):
+            pairs = [(r["reward_gaama"] >= thr, bool(r["label_official"])) for r in both]
+            agree = sum(a == b for a, b in pairs) / len(pairs)
+            pa, pb = sum(a for a, _ in pairs) / len(pairs), sum(b for _, b in pairs) / len(pairs)
+            pe = pa * pb + (1 - pa) * (1 - pb)
+            out[name] = {"agreement": round(agree, 3),
+                         "cohen_kappa": round((agree - pe) / (1 - pe), 3) if pe < 1 else None,
+                         "gaama_yes_official_no": [r["question_id"] for r in both
+                                                   if r["reward_gaama"] >= thr and not r["label_official"]],
+                         "gaama_no_official_yes": [r["question_id"] for r in both
+                                                   if r["reward_gaama"] < thr and r["label_official"]]}
+        return out
+
     usage = {}
     for role, llm, model in (("answer", answer_llm, LLM_MODEL), ("judge_gaama", judge_llm, EVAL_MODEL),
                              ("judge_official", official_llm, args.official_judge_model)):
@@ -234,6 +254,7 @@ def main() -> None:
         "n": len(rows), "elapsed_sec_this_session": round(elapsed, 1),
         "gaama_fractional": agg("reward_gaama"),
         "official_accuracy": agg("label_official", cast=lambda b: 1.0 if b else 0.0),
+        "judge_agreement": judge_agreement(rows),
         "memory_words_mean": round(statistics.fmean(r["memory_words"] for r in rows), 1) if rows else None,
         "failed_this_session": failed,
         "usage_this_session": usage,

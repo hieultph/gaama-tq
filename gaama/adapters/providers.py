@@ -115,6 +115,13 @@ class ResolvedProvider:
             kwargs["base_url"] = self.base_url
         if self.extra_headers:
             kwargs["default_headers"] = dict(self.extra_headers)
+        # GAAMA-TQ: optional client retry/timeout for highly parallel runs. Unset = openai SDK
+        # defaults (2 retries with backoff, honouring Retry-After), i.e. upstream behaviour.
+        import os
+        if os.environ.get("GAAMA_OPENAI_MAX_RETRIES"):
+            kwargs["max_retries"] = int(os.environ["GAAMA_OPENAI_MAX_RETRIES"])
+        if os.environ.get("GAAMA_OPENAI_TIMEOUT"):
+            kwargs["timeout"] = float(os.environ["GAAMA_OPENAI_TIMEOUT"])
         return kwargs
 
     def model_for(self, model: Optional[str]) -> str:

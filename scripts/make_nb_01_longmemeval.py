@@ -52,7 +52,10 @@ PROVIDER = "openrouter"
 EMBEDDING_PROVIDER = PROVIDER
 OPENROUTER_UPSTREAM = "openai"
 OFFICIAL_JUDGE = "gpt-4o-2024-08-06"
-BUILD_PROCS = 3              # số câu dựng song song
+BUILD_PROCS = 12             # số câu dựng song song. Dựng bị giới hạn bởi độ trễ API (pilot: 3 tiến trình
+                             # không làm chậm nhau), nên 12-16 là hợp lý; giữ số dư OpenRouter > ~20 USD để
+                             # tránh lỗi 402 do ngân sách đang chạy dở (in-flight budget).
+STOP_AFTER_HOURS = 10.5      # không bắt đầu câu mới sau ngần này giờ (Colab ~12 h); chạy lại để tiếp tục
 QA_WORKERS = 8
 
 # Nhánh chấm: GAAMA gốc, cấu hình bài báo (giống nhánh ppr0.1 của LoCoMo)
@@ -177,7 +180,8 @@ json.dump({"run_id": RUN_ID, "commit": COMMIT, "build_id": BUILD_ID, "split": SP
            "arm_flags": ARM_FLAGS, "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()},
           open(f"{RES}/run_meta.json", "w"), indent=2)
 run(["python", "run_build.py", "--data", LOCAL_DATA, "--ids", IDS, "--store-dir", STORE,
-     "--work-dir", f"{WORK}/build_{BUILD_ID}", "--procs", str(BUILD_PROCS)], "build.log")
+     "--work-dir", f"{WORK}/build_{BUILD_ID}", "--procs", str(BUILD_PROCS),
+     "--stop-after-hours", str(STOP_AFTER_HOURS)], "build.log")
 """)
 
 code("""

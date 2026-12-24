@@ -195,3 +195,47 @@ Dev sẽ dùng để khớp chính sách theo loại câu hỏi và các ngưỡ
 - Ba câu chạy thử vẫn ở dev: 7024f17c, 945e3d21, gpt4_2c50253f.
 
 **Nhận xét.** Lần chạy thử 3 câu không bị ảnh hưởng. Việc chọn câu cho test (200 hay 400) cũng phải lấy theo nhóm, không lấy theo câu lẻ.
+
+## 2026-12-24: Kết quả chạy thử LongMemEval 3 câu, chọn giám khảo, tăng song song
+
+**Kết quả (run `20261223-170537_lme_pilot`, commit c719623, không phải số kết quả; ghi ở RESULTS_LOG).**
+- Cả 3 câu dựng xong, không lỗi, 612 đoạn. Có 2 lần JSON reflection lỗi, nhưng tự thử lại được.
+- Chi phí: 0,000879 USD và 12,62 s cho mỗi đoạn; tổng 0,54 USD. Mỗi câu ~205 đoạn, mất ~42–45 phút.
+- Ba tiến trình chạy song song không làm chậm nhau. Vậy bước dựng bị giới hạn bởi độ trễ API, tuần tự theo đoạn trong một câu, chứ không phải bởi CPU hay hạn mức.
+- QA + hai giám khảo: 0,0025 USD.
+
+**Hai giám khảo lệch nhau ở 7024f17c (multi-session).**
+- Câu hỏi: "How many hours of jogging and yoga did I do last week?". Ngày hỏi 2023/05/30. Đáp án chuẩn: "0.5 hours".
+- Câu trả lời của hệ: chạy bộ 30 phút ngày 20/5; không có ghi nhận yoga tuần trước; "0.5 hours of jogging and potentially 0-4 hours of yoga".
+- Giám khảo GAAMA chấm 1,0, vì câu trả lời "có chứa ý chính 0,5 giờ chạy bộ". Giám khảo chính thức chấm "No".
+- Nhận xét: giám khảo chính thức đúng. Câu hỏi đòi tổng giờ, mà câu trả lời không chốt tổng, lại đưa ra một khoảng 0–4 giờ yoga, tức là rào đón chứ không trả lời. Giám khảo GAAMA khoan dung vì nó cho điểm khi câu trả lời có chứa một mảnh đúng. Kiểu chấm này hợp với LoCoMo (đáp án là một sự kiện), nhưng không hợp với câu đếm hoặc cộng gộp.
+- Lần pilot không lưu ngữ cảnh truy xuất (chỉ lưu số từ, 639 từ cho câu này), nên chưa xem được truy xuất đã thiếu gì.
+
+**Quyết định đề xuất.** Với LongMemEval, giám khảo chính thức (gpt-4o-2024-08-06, prompt theo loại câu) là giám khảo chính, để so được với các số đã công bố. Giám khảo GAAMA là phụ, để nhất quán với LoCoMo. `run_qa.py` giờ ghi `judge_agreement`: tỉ lệ đồng thuận và kappa giữa hai giám khảo, cùng danh sách câu bị chấm lệch. Từ dev100 sẽ có số đồng thuận thật để báo trong bài.
+
+**Đã sửa.**
+- `run_qa.py` lưu `memory`, tức ngữ cảnh truy xuất, vào `results.jsonl` để phân tích lỗi.
+- `run_build.py` hỗ trợ chạy song song nhiều câu một cách an toàn:
+  - `--max-retries 8` và `--timeout 180` cho client openai, có backoff mũ, tôn trọng Retry-After với 429/5xx/timeout. Cấu hình qua biến môi trường `GAAMA_OPENAI_MAX_RETRIES`/`GAAMA_OPENAI_TIMEOUT`; nếu không đặt thì giữ mặc định của SDK như GAAMA gốc.
+  - `--question-retries 1`: câu nào lỗi thì dựng lại từ đầu.
+  - Chỉ nộp tối đa `--procs` câu cùng lúc.
+  - `--stop-after-hours`: không bắt đầu câu mới sau mốc giờ này, để kết thúc sạch trước khi Colab ngắt; chạy lại thì tiếp tục, vì mỗi câu xong đã có `build_meta.json` trên Drive.
+- Notebook 01: `BUILD_PROCS=12`, `STOP_AFTER_HOURS=10.5`.
+
+**Hạn mức OpenRouter** (theo trang docs/api-reference/limits, đọc 24/12).
+- Với model trả phí, OpenRouter không đặt trần RPM/TPM chung. Giới hạn đến từ nhà cung cấp gốc, trả về 429 kèm `provider_code`.
+- Tài khoản mới có trần RPM tạm thời theo từng model, kéo dài vài ngày sau lần nạp tiền đầu.
+- Còn một "in-flight budget": tổng chi phí của các request đang chạy không được vượt một phần số dư, nếu vượt thì trả 402. Vì vậy nên giữ số dư đủ lớn khi chạy song song.
+- Không nói gì riêng về embeddings.
+- Ta ghim upstream OpenAI với `allow_fallbacks=false`, nên khi OpenAI trả 429 thì request không được chuyển sang nhà cung cấp khác. Việc này giờ do backoff ở client lo.
+- Tải ước tính ở 16 tiến trình là ~5 nghìn token/s (~300 nghìn TPM), thấp hơn nhiều so với hạn mức gpt-4o-mini của OpenAI ở các bậc cao.
+
+**Ước thời gian thực.** Dựa trên 12,62 s/đoạn, với giả định độ trễ không tăng khi chạy song song; cần kiểm lại ở lần chạy đầu bằng cách xem `seconds` trong `build_meta`.
+
+| Tập | Đoạn | Tuần tự | 12 tiến trình | 16 tiến trình | Chi phí dựng |
+|---|---|---|---|---|---|
+| dev100 | 20.471 | 71,8 h | ~6,5 h, 1 phiên Colab | ~5 h | ~18 USD |
+| test400 | 81.623 | 286 h | ~24 h, 3 phiên × 10,5 h | ~18 h, 2 phiên | ~72 USD |
+
+- Thời gian đã cộng thêm phần đuôi, vì mỗi câu mất ~0,7 h và không chia nhỏ được: các đoạn trong một câu phụ thuộc đồ thị đã dựng trước đó.
+- Nếu bị ngắt giữa chừng, chỉ mất các câu đang dựng dở, tối đa `procs` × ~0,18 USD.

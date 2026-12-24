@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import time
@@ -80,7 +81,18 @@ def main() -> None:
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--llm-model", default=LLM_MODEL)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--max-retries", type=int, default=8,
+                    help="openai client retries per API call (429/5xx/timeouts, exponential backoff, Retry-After)")
+    ap.add_argument("--timeout", type=float, default=180.0, help="seconds per API call before retry")
+    ap.add_argument("--question-retries", type=int, default=1,
+                    help="rebuild a failed question this many times (from scratch) before giving up")
+    ap.add_argument("--stop-after-hours", type=float, default=None,
+                    help="start no new question after this many hours (running ones finish); "
+                         "use to end cleanly before a Colab session limit, rerun to resume")
     args = ap.parse_args()
+    # Child processes are forked after this, so they inherit the settings.
+    os.environ["GAAMA_OPENAI_MAX_RETRIES"] = str(args.max_retries)
+    os.environ["GAAMA_OPENAI_TIMEOUT"] = str(args.timeout)
 
     ids = load_ids(args.ids)[: args.limit] if args.limit else load_ids(args.ids)
     by_id = {it["question_id"]: it for it in load_dataset(args.data)}
@@ -94,15 +106,34 @@ def main() -> None:
     args.store_dir.mkdir(parents=True, exist_ok=True)
     args.work_dir.mkdir(parents=True, exist_ok=True)
 
-    failed = []
+    failed, stopped_early = [], []
     t0 = time.time()
+    deadline = t0 + args.stop_after_hours * 3600 if args.stop_after_hours else None
+    queue = list(todo)
+    tries = {q: 0 for q in todo}
+    n = 0
+    # Lazy submission: at most --procs questions in flight, so the deadline and retries can act.
     with ProcessPoolExecutor(max_workers=args.procs) as pool:
-        futs = {pool.submit(build_one, by_id[q], str(args.work_dir), str(args.store_dir), args.llm_model): q
-                for q in todo}
-        for n, f in enumerate(as_completed(futs), 1):
-            q = futs[f]
+        futs = {}
+
+        def refill():
+            while queue and len(futs) < args.procs:
+                if deadline and time.time() > deadline:
+                    stopped_early.extend(queue)
+                    queue.clear()
+                    return
+                q = queue.pop(0)
+                tries[q] += 1
+                futs[pool.submit(build_one, by_id[q], str(args.work_dir), str(args.store_dir),
+                                 args.llm_model)] = q
+
+        refill()
+        while futs:
+            f = next(as_completed(list(futs)))
+            q = futs.pop(f)
             try:
                 m = f.result()
+                n += 1
                 u = m["usage"]
                 cost = (u.get("llm_cost_usd_est") or 0) + (u.get("embedding_cost_usd_est") or 0)
                 print(f"[{n}/{len(todo)}] {q} ({m['question_type']}): {m['seconds']:.0f}s, "
@@ -110,13 +141,22 @@ def main() -> None:
                       f"llm {u['llm']['prompt_tokens'] if u['llm'] else '?'} in / "
                       f"{u['llm']['completion_tokens'] if u['llm'] else '?'} out, est ${cost:.4f}", flush=True)
             except Exception:
-                failed.append(q)
-                print(f"[{n}/{len(todo)}] FAILED {q}\n{traceback.format_exc()}", flush=True)
+                if tries[q] <= args.question_retries:
+                    queue.append(q)
+                    print(f"RETRY {q} (attempt {tries[q] + 1})\n{traceback.format_exc()}", flush=True)
+                else:
+                    failed.append(q)
+                    print(f"FAILED {q} after {tries[q]} attempts\n{traceback.format_exc()}", flush=True)
+            refill()
+    if stopped_early:
+        print(f"--stop-after-hours reached: {len(stopped_early)} questions not started; rerun to resume",
+              flush=True)
 
     # Aggregate every completed build in the store (also those from earlier sessions).
     metas = [json.loads((args.store_dir / q / BUILD_META).read_text()) for q in ids
              if (args.store_dir / q / BUILD_META).exists()]
     agg = {"n_built": len(metas), "n_requested": len(ids), "failed": failed,
+           "not_started_deadline": len(stopped_early), "procs": args.procs,
            "wall_seconds_this_session": round(time.time() - t0, 1)}
     if metas:
         agg["seconds_total"] = round(sum(m["seconds"] for m in metas), 1)
