@@ -239,3 +239,18 @@ Dev sẽ dùng để khớp chính sách theo loại câu hỏi và các ngưỡ
 
 - Thời gian đã cộng thêm phần đuôi, vì mỗi câu mất ~0,7 h và không chia nhỏ được: các đoạn trong một câu phụ thuộc đồ thị đã dựng trước đó.
 - Nếu bị ngắt giữa chừng, chỉ mất các câu đang dựng dở, tối đa `procs` × ~0,18 USD.
+
+## 2026-12-24: Thêm chế độ `STAGE="dev"` cho notebook 01 (chưa chạy)
+
+**Mục tiêu.** Dựng 100 câu dev của tập chia theo nhóm (`seed2026_dev100_grouped`) rồi chấm nhánh GAAMA gốc, để có mốc so sánh cho C1/C2 trên dev.
+
+**Cách làm.**
+- `STAGE="dev"` dựng `split_dev.json` với `BUILD_PROCS=12` và `STOP_AFTER_HOURS=10.5`. 3 câu pilot đã dựng trong `ltm/s_cleaned__gaama_v1`, nên lần này chỉ còn 97 câu, ước ~17,5 USD và ~6,5 giờ.
+- Ô chấm chỉ chạy khi cả 100 câu đã dựng xong. Nếu còn thiếu, ô sẽ báo và yêu cầu chạy lại với cùng RUN_ID.
+- Ô chấm lặp qua `ARMS`. Hiện chỉ có `gaama_ppr0.1`: GAAMA gốc theo cấu hình bài báo, có kèm ngày hỏi. C1/C2 sẽ được thêm vào đây sau cờ cấu hình.
+- Mỗi nhánh chấm bằng hai giám khảo. **Chỉ số chính là giám khảo chính thức LongMemEval**; giám khảo GAAMA là phụ.
+- `results.jsonl` lưu ngữ cảnh truy xuất của từng câu. `summary.json` ghi `judge_agreement`.
+- Ô tổng hợp dev ghi `run_summary.json`, gồm thông tin bước dựng, điểm chính thức theo loại câu, điểm GAAMA và mức đồng thuận giữa hai giám khảo.
+- Ô tổng hợp pilot giờ chỉ chạy khi `STAGE="pilot"`.
+
+**Lưu ý.** Dev chỉ để chỉnh C1/C2; số báo cáo trong bài lấy trên test pool. Lần chạy đầu cần xem `seconds` trong `build_meta` để kiểm xem độ trễ có tăng khi chạy 12 tiến trình không, và xem RAM Colab có đủ cho 12 tiến trình không.
